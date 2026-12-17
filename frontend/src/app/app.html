@@ -1,0 +1,109 @@
+<ng-template #navigation>
+  <nav class="navigation" aria-label="Main navigation">
+    <p class="navigation-label">Workspace</p>
+    @for (item of navigationItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        (click)="closeNavigation()"
+      >
+        <app-icon [name]="item.icon" [size]="18" />
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+
+  <footer class="sidebar-footer">
+    @let status = statusDetails[apiStatus()];
+    <div class="health" role="status">
+      <app-icon [name]="status.icon" [size]="16" />
+      {{ status.label }}
+    </div>
+    <button
+      class="icon-button health-refresh"
+      type="button"
+      aria-label="Check API status"
+      title="Check API status"
+      [disabled]="apiStatus() === 'checking'"
+      (click)="refreshHealth()"
+    >
+      <app-icon name="refresh" [size]="15" />
+    </button>
+  </footer>
+</ng-template>
+
+<ng-template #brand>
+  <a class="brand" routerLink="/dashboard" (click)="closeNavigation()">
+    <span class="brand-mark"><app-icon name="layers" [size]="22" /></span>
+    <span>
+      <span class="brand-name">People Ops</span>
+      <span class="brand-context">Leave &amp; attendance</span>
+    </span>
+  </a>
+</ng-template>
+
+<div class="shell">
+  <a class="skip-link" href="#main-content" (click)="skipToMain($event, mainContent)"
+    >Skip to main content</a
+  >
+
+  <aside class="sidebar">
+    <ng-container [ngTemplateOutlet]="brand" />
+    <ng-container [ngTemplateOutlet]="navigation" />
+  </aside>
+
+  <div class="shell-main">
+    <header class="shell-header">
+      <div class="header-content">
+        <button
+          class="icon-button menu-toggle"
+          type="button"
+          aria-label="Open navigation"
+          aria-controls="mobile-navigation"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="drawerOpen()"
+          (click)="openNavigation()"
+        >
+          <app-icon name="menu" [size]="21" />
+        </button>
+        <div class="page-location">
+          <span>Workspace</span>
+          <app-icon name="chevron-right" [size]="13" />
+          <span class="location-current">{{ currentPage() }}</span>
+        </div>
+      </div>
+    </header>
+
+    <main #mainContent id="main-content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<dialog
+  #navigationDrawer
+  class="mobile-drawer"
+  id="mobile-navigation"
+  aria-label="Workspace navigation"
+  (close)="drawerOpen.set(false)"
+  (click)="closeOnBackdrop($event)"
+>
+  <div class="drawer-content">
+    <div class="drawer-heading">
+      <ng-container [ngTemplateOutlet]="brand" />
+      <button
+        class="icon-button close-drawer"
+        type="button"
+        aria-label="Close navigation"
+        autofocus
+        (click)="closeNavigation()"
+      >
+        <app-icon name="x" [size]="20" />
+      </button>
+    </div>
+    <ng-container [ngTemplateOutlet]="navigation" />
+  </div>
+</dialog>
+
+<app-toast-container />
